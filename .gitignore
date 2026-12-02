@@ -1,0 +1,35 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars
+crash.log
+# NB: .terraform.lock.hcl IS committed
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.zip
+
+# Secrets / local
+.env
+.env.*
+*.pem
+*.key
+
+# Tooling output
+repomix-output.*
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
