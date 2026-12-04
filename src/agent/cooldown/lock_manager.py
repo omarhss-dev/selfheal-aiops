@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import time
+from typing import TYPE_CHECKING
 
 import boto3
 from botocore.exceptions import ClientError
+
+if TYPE_CHECKING:
+    from mypy_boto3_dynamodb import DynamoDBClient
 
 
 class CooldownLock:
     """Table schema: simple partition key `lock_id` (S), attribute `expires_at` (N)."""
 
-    def __init__(self, table_name: str, client=None) -> None:
+    def __init__(self, table_name: str, client: DynamoDBClient | None = None) -> None:
         self._table = table_name
         self._client = client or boto3.client("dynamodb")
 

@@ -4,19 +4,19 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 MAX_REASONING_CHARS = 500
 
 
-class Category(str, Enum):
+class Category(StrEnum):
     RESOURCE_EXHAUSTION = "resource_exhaustion"
     SERVICE_FAILURE = "service_failure"
     BAD_DEPLOYMENT = "bad_deployment"
     UNKNOWN = "unknown"
 
 
-class Action(str, Enum):
+class Action(StrEnum):
     SCALE_OUT = "scale_out"
     RESTART_SERVICE = "restart_service"
     ROLLBACK_DEPLOYMENT = "rollback_deployment"

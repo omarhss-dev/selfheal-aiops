@@ -52,9 +52,7 @@ def test_refuses_an_action_not_allowed_for_the_alarm(incident_type, action):
 
 
 def test_refuses_low_confidence():
-    decision = decide(
-        make_incident(IncidentType.CPU_HIGH), make_diagnosis(Action.SCALE_OUT, 0.49)
-    )
+    decision = decide(make_incident(IncidentType.CPU_HIGH), make_diagnosis(Action.SCALE_OUT, 0.49))
     assert decision.action is Action.NO_ACTION
 
 

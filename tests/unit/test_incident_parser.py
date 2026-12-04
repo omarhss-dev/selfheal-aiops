@@ -17,9 +17,7 @@ def make_event(alarm_name="selfheal-dev-cpu-high", state="ALARM", **extra):
         "NewStateReason": "Threshold Crossed",
         "StateChangeTime": "2026-12-02T17:00:00.000+0000",
         "Region": "EU (Paris)",
-        "Trigger": {
-            "Dimensions": [{"name": "AutoScalingGroupName", "value": "selfheal-dev-asg"}]
-        },
+        "Trigger": {"Dimensions": [{"name": "AutoScalingGroupName", "value": "selfheal-dev-asg"}]},
         **extra,
     }
     return {"Records": [{"Sns": {"Message": json.dumps(alarm)}}]}
