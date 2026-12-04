@@ -1,8 +1,61 @@
 [project]
 name = "selfheal-aiops"
 version = "0.0.0"
+description = "Autonomous AIOps agent for a self-healing AWS infrastructure"
+readme = "README.md"
 requires-python = ">=3.12"
+dependencies = [
+    "boto3==1.44.18",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "moto==5.2.6",
+    "boto3-stubs[bedrock-runtime,cloudwatch,dynamodb,logs,ssm,sns]==1.44.18",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "bandit==1.9.4",
+    "pip-audit==2.10.1",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["agent"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
+
+[tool.ruff]
+target-version = "py312"
+# The codebase peaks at 98 columns; 100 keeps headroom without reformatting it.
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+files = ["src"]
