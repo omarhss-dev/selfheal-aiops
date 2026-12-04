@@ -1,0 +1,30 @@
+# Pre-commit hooks: fast local guardrails. The full checks (ruff, mypy, pytest,
+# repo-wide gitleaks, trivy...) run in CI on every PR - these hooks catch the
+# obvious issues before a commit leaves the machine.
+# Bump pinned versions with: pre-commit autoupdate
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Ruff lint + format. Ruff config lives in pyproject.toml (added with CI).
+    rev: v0.17.6
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      # Gitleaks comes from the system package (pacman, 8.30.1). The official
+      # remote hook uses `language: golang` and would rebuild the binary; the
+      # system binary is used instead. A repo-wide scan runs in CI on every PR.
+      - id: gitleaks
+        name: gitleaks (staged changes)
+        entry: gitleaks protect --staged --verbose
+        language: system
+        pass_filenames: false
+
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    # terraform_fmt: uses the terraform binary (installed). No-ops until the
+    # first .tf files arrive with the infra work (M2).
+    rev: v1.109.6
+    hooks:
+      - id: terraform_fmt
