@@ -1,14 +1,14 @@
 name: python-quality
 
 on:
-  pull-request:
+  pull_request:
     branches: [develop, main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflows }}-{{ github.ref}}
+  group: ${{ github.workflow }}-${{ github.ref}}
   cancel-in-progress: true
 
 jobs:
