@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
+from typing import Any
 
 
-class IncidentType(str, Enum):
+class IncidentType(StrEnum):
     CPU_HIGH = "cpu-high"
     SERVICE_DOWN = "service-down"
     HIGH_ERROR_RATE = "high-error-rate"
@@ -39,7 +40,7 @@ def _incident_type(alarm_name: str) -> IncidentType:
     raise UnknownAlarmError(f"Unknown alarm: {alarm_name!r}")
 
 
-def parse_sns_event(event: dict) -> Incident:
+def parse_sns_event(event: dict[str, Any]) -> Incident:
     try:
         alarm = json.loads(event["Records"][0]["Sns"]["Message"])
         alarm_name = alarm["AlarmName"]

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError
 
@@ -14,13 +16,21 @@ from agent.ai.diagnosis import (
 from agent.ai.prompts import SYSTEM_PROMPT, build_user_prompt
 from agent.context.incident_parser import Incident
 
+if TYPE_CHECKING:
+    from mypy_boto3_bedrock_runtime import BedrockRuntimeClient
+
 
 def _fallback(reason: str) -> Diagnosis:
     return Diagnosis(Category.UNKNOWN, Action.NO_ACTION, 0.0, reason)
 
 
 class DiagnosisClient:
-    def __init__(self, model_id: str, client=None, max_tokens: int = 512) -> None:
+    def __init__(
+        self,
+        model_id: str,
+        client: BedrockRuntimeClient | None = None,
+        max_tokens: int = 512,
+    ) -> None:
         self._model_id = model_id
         self._client = client or boto3.client("bedrock-runtime")
         self._max_tokens = max_tokens
