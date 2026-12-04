@@ -1,0 +1,61 @@
+# Terraform quality gates: fmt, validate (every config directory, no backend),
+# tflint. All terraform steps are no-ops until the first .tf files land with
+# M2 - the job still reports so it can be a required branch check from day one.
+# Actions are pinned to commit SHAs, never to mutable tags.
+
+name: terraform-quality
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.9 # matches the local dev version
+          terraform_wrapper: false
+
+      - name: TFLint
+        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: v0.66.0
+
+      # No .tf files yet: skip the terraform steps instead of erroring on an
+      # empty repository. The steps activate themselves with the first .tf.
+      - name: Terraform fmt
+        if: hashFiles('**/*.tf') != ''
+        run: terraform fmt -check -recursive
+
+      - name: Terraform validate (each config dir, no backend)
+        if: hashFiles('**/*.tf') != ''
+        run: |
+          status=0
+          for dir in $(find . -name '*.tf' -not -path '*/.terraform/*' -exec dirname {} \; | sort -u); do
+            echo "::group::terraform init -backend=false: $dir"
+            terraform -chdir="$dir" init -backend=false -input=false || status=1
+            echo "::endgroup::"
+            echo "::group::terraform validate: $dir"
+            terraform -chdir="$dir" validate || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: TFLint
+        if: hashFiles('**/*.tf') != ''
+        run: tflint --recursive --format compact
